@@ -16,6 +16,65 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix); else fix();
 })();
 
+/* SL-145 Holiday Giving nav (Mat + Morgan, 3 Dec 2026): December only. Turns the nav's "Giving" link into a
+ * Giving dropdown (Ways to Give -> /giving, Holiday Giving -> /holiday-season-2026) on the desktop nav and the
+ * sticky scroll nav, and adds a "Holiday Giving" item next to GIVING in the mobile menu.
+ * Switches itself off at midnight Pacific on 1 Jan 2027 (HOLIDAY_NAV_UNTIL); the block can then be deleted.
+ * Webflow's API can't add nav items (see SL-119), hence a script patch. Idempotent, never throws.
+ * Undo now: delete this block and push. */
+(function () {
+  var HOLIDAY_NAV_UNTIL = Date.parse("2027-01-01T00:00:00-08:00");
+  var HOLIDAY_URL = "/holiday-season-2026", HOLIDAY_LABEL = "Holiday Giving";
+  if (!(Date.now() < HOLIDAY_NAV_UNTIL)) return;
+  function path() { return location.pathname.replace(/\/$/, ""); }
+  function isGiving(a) { return /^\/giving\/?$/.test(a.getAttribute("href") || "") && a.textContent.trim().toLowerCase() === "giving"; }
+  function link(href, cls, label) {
+    var cur = path() === href;
+    return '<a href="' + href + '" class="' + cls + (cur ? ' w--current" aria-current="page"' : '"') + '>' + label + '</a>';
+  }
+  function dd(hover, toggleCls) {
+    var d = document.createElement("div");
+    d.setAttribute("data-hover", hover); d.setAttribute("data-delay", "0");
+    d.className = "dropdown w-dropdown lc-holiday-giving";
+    d.innerHTML =
+      '<div class="dropdown-toggle white w-dropdown-toggle"><a href="#" class="link-block-5 ' + toggleCls + ' w-inline-block">' +
+      '<div class="text-block-17 _2">Giving</div><div class="icon-2 _2 w-icon-dropdown-toggle"></div></a></div>' +
+      '<nav class="dropdown-list w-dropdown-list">' +
+      link("/giving", "dropdown-link _2 w-dropdown-link", "Ways to Give") +
+      link(HOLIDAY_URL, "dropdown-link _2 w-dropdown-link", HOLIDAY_LABEL) + '</nav>';
+    return d;
+  }
+  function run() {
+    try {
+      if (document.querySelector(".lc-holiday-giving, .lc-holiday-giving-m")) return;
+      var made = false;
+      // 1. desktop top nav: <nav class="navdiv w-nav-menu"><a class="nav-link w-nav-link" href="/giving">Giving</a></nav>
+      document.querySelectorAll(".navbar-copy nav.navdiv > a.nav-link").forEach(function (a) {
+        if (!isGiving(a)) return;
+        var holder = a.parentNode;
+        holder.parentNode.insertBefore(dd("false", ""), holder);
+        holder.style.display = "none"; made = true;
+      });
+      // 2. sticky scroll nav: <a class="nav-link colorblue w-inline-block" href="/giving"><h4 class="nav">Giving</h4></a>
+      document.querySelectorAll(".navbar-2 a.nav-link.colorblue").forEach(function (a) {
+        if (!isGiving(a)) return;
+        a.parentNode.insertBefore(dd("true", "bluetext"), a);
+        a.style.display = "none"; made = true;
+      });
+      // 3. mobile menu grid: add a cell right after GIVING
+      document.querySelectorAll(".navbar-responsive a.mobile-nav").forEach(function (a) {
+        if (!isGiving(a)) return;
+        var cell = a.parentNode, c = document.createElement("div");
+        c.className = "nav-holde-left lc-holiday-giving-m";
+        c.innerHTML = link(HOLIDAY_URL, "mobile-nav w-nav-link", HOLIDAY_LABEL);
+        cell.parentNode.insertBefore(c, cell.nextSibling);
+      });
+      if (made && window.Webflow && Webflow.require) { var m = Webflow.require("dropdown"); if (m && m.ready) m.ready(); }
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();
+
 /* OSP site-wide "Watch live" banner + modal (DWTS 2026).
  * Loaded on EVERY page via Webflow site-wide custom code (one-time). Behaviour is driven by
  * live-stream.json in this repo, so show-night changes ship by git push, no Designer.
