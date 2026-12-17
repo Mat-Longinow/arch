@@ -8,15 +8,14 @@
   On-page title (H1):      "Holiday Cheer Starts With You".
   Names are Morgan Bergstrom's, 2026-09-24.
 
-  WHAT IT IS: a small holiday-giving landing page with four action cards (2x2 on desktop) — Donate,
-  Amazon Christmas wishlist, Fulfill a Wishlist (form), Christmas event flyer. Built for a printed QR code.
+  WHAT IT IS: a small holiday-giving landing page with three action cards — Donate,
+  Amazon Christmas wishlist, Christmas event flyer. Built for a printed QR code.
 
   ★ THE ONE-LINE SWAP ★  Each card's link lives in the HOLIDAY_LINKS object in the <script> at the
   bottom of this file. Blank ("") = the card shows a disabled "Coming Soon" state. Paste a URL =
   the card goes live with an active button. No other edit, no Webflow.
       donate   live: OSP Givecloud donation form
       wishlist  paste Morgan's Amazon wishlist URL
-      fulfill   paste Morgan's "Fulfill a Wishlist" form URL (2026 Holiday Season form; Morgan 2026-11-10)
       flyer     paste the flyer URL (a PDF or image on the Webflow CDN, or anywhere public)
   Edit BOTH preview/ and production/ (identical except the ENV marker), then scripts/ship.sh.
 
@@ -35,6 +34,7 @@
   .hc-intro p { max-width: 720px; margin: 0 auto; text-align: center; font-family: proxima-nova, sans-serif; font-size: clamp(1.05rem, 2.2vw, 1.25rem); line-height: 1.65; color: #333; }
   .hc-cards-wrap { background: #fff; padding: 40px 6% 80px; }
   .hc-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; max-width: 900px; margin: 0 auto; }
+  @media (min-width: 992px) { .hc-cards .hc-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 14px); } }
   @media (max-width: 991px) { .hc-cards { grid-template-columns: 1fr; max-width: 520px; } }
   .hc-card { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--white-smoke, #f3f3f3); border-top: 4px solid var(--gold, #f2be00); border-radius: 6px; padding: 36px 28px 32px; box-shadow: 0 6px 18px rgba(99, 36, 102, .10); }
   .hc-icon { width: 72px; height: 72px; border-radius: 50%; background: var(--osp, #632466); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
@@ -60,10 +60,10 @@
 
 <!-- 2. INTRO -->
 <div class="hc-intro">
-  <p>The holidays are a season of giving, and there are a few simple ways you can help One SAFE Place bring warmth to survivors and families across Shasta County this year. Give a gift, shop our Amazon wishlist, fulfill a family's wishlist, or join us for our Christmas event.</p>
+  <p>The holidays are a season of giving, and there are a few simple ways you can help One SAFE Place bring warmth to survivors and families across Shasta County this year. Give a gift, shop our Amazon wishlist, or join us for our Christmas event.</p>
 </div>
 
-<!-- 3. FOUR ACTION CARDS (2x2 desktop, 1 column under 991px). State (live vs Coming Soon) is driven by HOLIDAY_LINKS in the script below. -->
+<!-- 3. THREE ACTION CARDS (2 columns desktop with the third centred, 1 column under 991px). State (live vs Coming Soon) is driven by HOLIDAY_LINKS in the script below. -->
 <div class="hc-cards-wrap">
   <div class="hc-cards">
 
@@ -81,14 +81,6 @@
       <p>Shop our Christmas wishlist on Amazon and send a gift straight to the families we serve.</p>
       <div class="hc-spacer"></div>
       <a class="hc-btn" href="https://www.amazon.com/hz/wishlist/ls/3KRFJMO71W3S0" target="_blank" rel="noopener">View Wishlist</a>
-    </div>
-
-    <div class="hc-card" data-card="fulfill">
-      <div class="hc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6v4H9z"/><path d="M9 12l2 2 4-4M9 17h6"/></svg></div>
-      <h2>Fulfill a Wishlist</h2>
-      <p>2026 Holiday Season. Fill out our form to fulfill a wishlist for a family this holiday season.</p>
-      <div class="hc-spacer"></div>
-      <a class="hc-btn" href="https://forms.cloud.microsoft/r/a4y7TK43sa" target="_blank" rel="noopener noreferrer">Fill Out Form</a>
     </div>
 
     <div class="hc-card is-soon" data-card="flyer">
@@ -113,7 +105,6 @@
 var HOLIDAY_LINKS = {
   donate:   "https://onesafeplace.givecloud.co/fundraising/forms/GKDPJYDR",  // OSP Givecloud donation form
   wishlist: "https://www.amazon.com/hz/wishlist/ls/3KRFJMO71W3S0",  // Morgan's Amazon wishlist
-  fulfill:  "https://forms.cloud.microsoft/r/a4y7TK43sa",  // Morgan's Fulfill a Wishlist form (2026 Holiday Season)
   flyer:    "https://raw.githubusercontent.com/Mat-Longinow/arch/main/osp/pages/holiday-season-2026/flyer/sunday-with-santa-2026.png"  // Sunday with Santa flyer (PNG in this repo; PDF alongside)
 };
 (function () {
